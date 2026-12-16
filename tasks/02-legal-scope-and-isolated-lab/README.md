@@ -52,8 +52,8 @@ DVWA's official compose file publishes the app on `127.0.0.1:4280`, which only t
 
 | Layer | What keeps it isolated | Evidence |
 | --- | --- | --- |
-| Internet to home network | The home router uses NAT and forwards no ports to the host, so nothing on the internet can open a connection into the lab. | Lab isolation condition 4 in the [rules of engagement](rules-of-engagement.md#5-lab-isolation-conditions) |
-| Home network | Private Wi-Fi used by my household only. Not a work, school or public network. | Lab isolation condition 3 in the [rules of engagement](rules-of-engagement.md#5-lab-isolation-conditions) |
+| Internet to home network | The home router uses NAT and forwards no ports to the host, so nothing on the internet can open a connection into the lab. | Confirmed by me as the network owner on 16 December 2026, and signed as lab isolation condition 4 in the [rules of engagement](rules-of-engagement.md#5-lab-isolation-conditions) |
+| Home network | Private Wi-Fi used by my household only. Not a work, school or public network. | Confirmed by me as the network owner, and signed as lab isolation condition 3 in the [rules of engagement](rules-of-engagement.md#5-lab-isolation-conditions) |
 | Attacker VM | On libvirt's default NAT network. It can reach the host, but nothing outside that network can open a connection to it. | [`attacker-vm.txt`](evidence/attacker-vm.txt) |
 | Database | Not published at all. Only the DVWA container can reach it, over Docker's internal network. Port 3306 is closed from the VM. | [`nmap-db-port-check.txt`](evidence/nmap-db-port-check.txt) |
 | Target port | Only port 4280 (the DVWA web app) is in scope, and only from the VM. | [`nmap-service-scan.txt`](evidence/nmap-service-scan.txt) |
