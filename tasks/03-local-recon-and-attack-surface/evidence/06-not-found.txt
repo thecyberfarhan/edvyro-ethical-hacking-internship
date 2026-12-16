@@ -1,0 +1,18 @@
+$ curl -s -i http://192.168.122.1:4280/does-not-exist-recon-check | head -20
+# run from the attacker VM at 2026-12-16 22:46:57 +0500
+
+HTTP/1.1 404 Not Found
+Date: Wed, 16 Dec 2026 17:46:57 GMT
+Server: Apache/2.4.69 (Debian)
+Content-Length: 317
+Content-Type: text/html; charset=iso-8859-1
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL was not found on this server.</p>
+<hr>
+<address>Apache/2.4.69 (Debian) Server at 192.168.122.1 Port 4280</address>
+</body></html>

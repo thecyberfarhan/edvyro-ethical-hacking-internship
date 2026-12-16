@@ -1,0 +1,88 @@
+# Authenticated attack surface, collected 2026-12-16 22:58:02 +0500 from the attacker VM
+# Logged in as a DVWA user (credentials typed at a prompt, not stored). DVWA security level: medium
+# Only form methods, actions, input names and parameter names are recorded; no values.
+
+== /index.php  [HTTP 200]  Welcome
+  LINK vulnerabilities/fi/.?page
+
+== /security.php  [HTTP 200]  DVWA Security
+  FORM POST #: security (select), seclev_submit (submit), user_token (hidden)
+  LINK vulnerabilities/fi/.?page
+
+== /vulnerabilities/brute/  [HTTP 200]  Vulnerability: Brute Force
+  FORM GET #: username (text), password (password), Login (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/exec/  [HTTP 200]  Vulnerability: Command Injection
+  FORM POST #: ip (text), Submit (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/csrf/  [HTTP 200]  Vulnerability: Cross Site Request Forgery (CSRF)
+  FORM GET #: password_new (password), password_conf (password), Change (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/fi/  [HTTP 200]  
+  (no forms or parameterised links)
+
+== /vulnerabilities/upload/  [HTTP 200]  Vulnerability: File Upload
+  FORM POST #: MAX_FILE_SIZE (hidden), uploaded (file), Upload (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/captcha/  [HTTP 200]  Vulnerability: Insecure CAPTCHA
+  FORM POST #: step (hidden), password_new (password), password_conf (password), Change (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/sqli/  [HTTP 200]  Vulnerability: SQL Injection
+  FORM POST #: id (select), Submit (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/sqli_blind/  [HTTP 200]  Vulnerability: SQL Injection (Blind)
+  FORM POST #: id (select), Submit (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/weak_id/  [HTTP 200]  Vulnerability: Weak Session IDs
+  FORM POST (same page): (no name) (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/xss_d/  [HTTP 200]  Vulnerability: DOM Based Cross Site Scripting (XSS)
+  FORM GET (same page): default (select), (no name) (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/xss_r/  [HTTP 200]  Vulnerability: Reflected Cross Site Scripting (XSS)
+  FORM GET #: name (text), (no name) (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/xss_s/  [HTTP 200]  Vulnerability: Stored Cross Site Scripting (XSS)
+  FORM POST (same page): txtName (text), mtxMessage (textarea), btnSign (submit), btnClear (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/csp/  [HTTP 200]  Vulnerability: Content Security Policy (CSP) Bypass
+  FORM POST (same page): include (text), (no name) (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/javascript/  [HTTP 200]  Vulnerability: JavaScript Attacks
+  FORM POST (same page): token (hidden), phrase (text), send (submit)
+  LINK ../../vulnerabilities/fi/.?page
+  LINK /watch?index&list&v
+
+== /vulnerabilities/authbypass/  [HTTP 200]  Vulnerability: Authorisation Bypass
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/open_redirect/  [HTTP 200]  Vulnerability: Open HTTP Redirect
+  LINK ../../vulnerabilities/fi/.?page
+  LINK source/medium.php?redirect
+
+== /vulnerabilities/bac/  [HTTP 200]  Vulnerability: Broken Access Control
+  FORM GET #: user_id (text), action (submit)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /vulnerabilities/cryptography/  [HTTP 200]  Vulnerability: Cryptography Problems
+  FORM POST /vulnerabilities/cryptography/index.php: token (textarea), (no name) (submit)
+  LINK ../../vulnerabilities/fi/.?page
+  LINK /watch?v
+
+== /vulnerabilities/api/  [HTTP 200]  Vulnerability: API Security
+  FORM POST /vulnerabilities/api/index.php: name (text), (no name) (button)
+  LINK ../../vulnerabilities/fi/.?page
+
+== /phpinfo.php  [HTTP 200]  (reachable after login; content not recorded)

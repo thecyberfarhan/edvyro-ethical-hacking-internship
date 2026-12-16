@@ -1,0 +1,78 @@
+Task 03 recon session: sanitized command log
+Target: http://192.168.122.1:4280 (DVWA), in scope per tasks/02-legal-scope-and-isolated-lab/rules-of-engagement.md
+Run from: attacker VM 192.168.122.122
+Session ID cookies and CSRF tokens are redacted as <redacted>.
+Session start: 2026-12-16 22:46:24 +0500
+
+[2026-12-16 22:46:24 +0500] Confirm the target address is inside the isolated lab network
+$ ip -4 -br addr show enp1s0; echo; ip route get 192.168.122.1; echo; ip route
+  -> evidence/01-scope-check.txt
+
+[2026-12-16 22:46:34 +0500] Port state of the two lab ports only (the rest of the host is out of scope)
+$ nmap -Pn -p 3306,4280 192.168.122.1
+  -> evidence/02-nmap-scoped.txt
+
+[2026-12-16 22:46:34 +0500] Service, version and default safe NSE scripts on the in-scope web port
+$ nmap -Pn -sV -sC -p 4280 192.168.122.1
+  -> evidence/03-nmap-service-scripts.txt
+
+[2026-12-16 22:46:57 +0500] Response headers of the entry pages
+$ for p in / /login.php /setup.php /about.php /instructions.php; do echo "== GET $p"; curl -s -o /dev/null -D - http://192.168.122.1:4280$p; done
+  -> evidence/04-http-headers.txt
+
+[2026-12-16 22:46:57 +0500] Which HTTP methods the server accepts
+$ curl -s -i -X OPTIONS http://192.168.122.1:4280/login.php | head -12; echo; echo '== TRACE'; curl -s -i -X TRACE http://192.168.122.1:4280/ | head -6
+  -> evidence/05-http-methods.txt
+
+[2026-12-16 22:46:57 +0500] What a missing page discloses
+$ curl -s -i http://192.168.122.1:4280/does-not-exist-recon-check | head -20
+  -> evidence/06-not-found.txt
+
+[2026-12-16 22:46:57 +0500] robots.txt
+$ curl -s -i http://192.168.122.1:4280/robots.txt
+  -> evidence/07-robots.txt
+
+[2026-12-16 22:46:57 +0500] Technology fingerprint
+$ whatweb -a 3 --color=never http://192.168.122.1:4280/login.php
+  -> evidence/08-whatweb.txt
+
+[2026-12-16 22:47:32 +0500] Check each candidate path from DVWA's public source tree: status, size, redirect
+$ while read p; do curl -s -o /dev/null -w '%{http_code}\t%{size_download}\t%{redirect_url}\t/'"$p"'\n' http://192.168.122.1:4280/$p; done < /home/escanor/.config/Claude/scratch-workspaces/da74ad52-d93f-4cc3-be60-8e94c4b1da36/b5f3ce55-fb8f-414c-a26b-f91b8ab5aede/scratch-2026-11-02-d6fb59/edvyro-ethical-hacking-internship/tasks/03-local-recon-and-attack-surface/evidence/09-route-candidates.txt
+  -> evidence/10-route-probe.txt
+
+[2026-12-16 22:47:52 +0500] Version disclosure: top of the publicly served CHANGELOG.md
+$ curl -s http://192.168.122.1:4280/CHANGELOG.md | head -12
+  -> evidence/11-changelog-version.txt
+
+[2026-12-16 22:47:52 +0500] PHP settings disclosed by the publicly served php.ini
+$ curl -s http://192.168.122.1:4280/php.ini
+  -> evidence/12-php-ini.txt
+
+[2026-12-16 22:47:52 +0500] Type of the publicly served database/sqli.db.dist (first 16 bytes only, file not kept)
+$ curl -s http://192.168.122.1:4280/database/sqli.db.dist | head -c 16 | xxd
+  -> evidence/13-sqlite-file-type.txt
+
+[2026-12-16 22:48:08 +0500] Settings exposed by the publicly served config template (password value redacted)
+$ curl -s http://192.168.122.1:4280/config/config.inc.php.dist | grep -nE '^\s*\$(_DVWA|DBMS)' | sed -E "s/(db_password' \] = ).*/\1<redacted>/"
+  -> evidence/14-config-template.txt
+
+
+
+[2026-12-16 22:52:34 +0500] Content discovery outside the known source tree: SecLists common.txt (4,750 words), 40 requests/s, 5 threads, 404s filtered
+$ ffuf -s -json -u http://192.168.122.1:4280/FUZZ -w /usr/share/seclists/Discovery/Web-Content/common.txt -rate 40 -t 5 -fc 404 -noninteractive | jq -r '[.status, .length, "/"+(.input.FUZZ|@base64d), .redirectlocation] | @tsv' | sort -k3
+  -> evidence/15-ffuf-content.txt
+
+[2026-12-16 22:54:33 +0500] The served .gitattributes file
+$ curl -s http://192.168.122.1:4280/.gitattributes
+  -> evidence/16-gitattributes.txt
+
+[2026-12-16 22:54:49 +0500] Forms and input names on the pages reachable without logging in (values are not printed)
+$ for p in login.php setup.php; do echo "== /$p"; curl -s http://192.168.122.1:4280/$p | python3 /home/escanor/.config/Claude/scratch-workspaces/da74ad52-d93f-4cc3-be60-8e94c4b1da36/b5f3ce55-fb8f-414c-a26b-f91b8ab5aede/scratch-2026-11-02-d6fb59/edvyro-ethical-hacking-internship/tasks/03-local-recon-and-attack-surface/evidence/forms.py; done
+  -> evidence/17-unauth-forms.txt
+
+[2026-12-16 22:58:02 +0500] Authenticated surface: every module page after login, form and parameter names only (run by Farhan in the VM terminal; the DVWA login was typed at a prompt and not stored)
+$ ./evidence/collect-auth-surface.sh
+  -> evidence/18-auth-surface.txt
+
+Session end: 2026-12-16 22:58:07 +0500
+Requests stayed on 192.168.122.1:4280, apart from the two-port state check (3306, 4280). No other host or port was contacted.

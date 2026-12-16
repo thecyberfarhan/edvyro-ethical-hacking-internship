@@ -1,0 +1,23 @@
+$ curl -s -i -X OPTIONS http://192.168.122.1:4280/login.php | head -12; echo; echo '== TRACE'; curl -s -i -X TRACE http://192.168.122.1:4280/ | head -6
+# run from the attacker VM at 2026-12-16 22:46:57 +0500
+
+HTTP/1.1 200 OK
+Date: Wed, 16 Dec 2026 17:46:57 GMT
+Server: Apache/2.4.69 (Debian)
+X-Powered-By: PHP/8.5.12
+Set-Cookie: security=medium; path=/
+Set-Cookie: PHPSESSID=<redacted>; expires=Thu, 17 Dec 2026 17:46:57 GMT; Max-Age=86400; path=/; domain=192.168.122.1
+Expires: Tue, 23 Jun 2009 12:00:00 GMT
+Cache-Control: no-cache, must-revalidate
+Pragma: no-cache
+Vary: Accept-Encoding
+Content-Length: 1342
+Content-Type: text/html;charset=utf-8
+
+== TRACE
+HTTP/1.1 405 Method Not Allowed
+Date: Wed, 16 Dec 2026 17:46:57 GMT
+Server: Apache/2.4.69 (Debian)
+Allow: 
+Content-Length: 343
+Content-Type: text/html; charset=iso-8859-1

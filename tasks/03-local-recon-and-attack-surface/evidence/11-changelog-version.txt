@@ -1,0 +1,15 @@
+$ curl -s http://192.168.122.1:4280/CHANGELOG.md | head -12
+# run from the attacker VM at 2026-12-16 22:47:52 +0500
+
+DAMN VULNERABLE WEB APPLICATION
+=======================
+
+v1.10 (*Not Yet Released)
+======
+
++ Improved IIS support. (@g0tmi1k)
++ Improved setup system check. (@g0tmi1k)
+
+v1.9 (2015-10-05)
+======
+

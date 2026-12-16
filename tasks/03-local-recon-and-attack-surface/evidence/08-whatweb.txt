@@ -1,0 +1,4 @@
+$ whatweb -a 3 --color=never http://192.168.122.1:4280/login.php
+# run from the attacker VM at 2026-12-16 22:46:57 +0500
+
+http://192.168.122.1:4280/login.php [200 OK] Apache[2.4.69], Cookies[PHPSESSID,security], Country[RESERVED][ZZ], DVWA, HTML5, HTTPServer[Debian Linux][Apache/2.4.69 (Debian)], IP[192.168.122.1], PHP[8.5.12], PasswordField[password], Title[Login :: Damn Vulnerable Web Application (DVWA)], X-Powered-By[PHP/8.5.12]

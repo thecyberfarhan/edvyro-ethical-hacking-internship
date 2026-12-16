@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" width="1400" height="1000" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Attack surface of the lab DVWA: one network entry point, the pages reachable without login, the session layer, 20 authenticated module routes and their inputs, and the database behind them</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0969da"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6e7781"/></marker>
+    <style>
+      .t { font-size: 14px; font-weight: 700; fill: #1f2328; }
+      .s { font-size: 12px; fill: #57606a; }
+      .m { font-size: 12px; fill: #1f2328; font-family: 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace; }
+      .h { font-size: 13px; font-weight: 700; fill: #1f2328; }
+      .z { font-size: 15px; font-weight: 700; fill: #1f2328; }
+      .w { font-size: 12px; fill: #9a6700; }
+    </style>
+  </defs>
+  <rect width="1400" height="1000" fill="#ffffff"/>
+  <text x="40" y="46" font-size="22" font-weight="700" fill="#1f2328">Attack surface map</text>
+  <text x="40" y="70" class="s">EdVyro Task 03 · Local recon and attack surface map · target http://192.168.122.1:4280 · recon session 16 December 2026, 22:46 to 22:58 (UTC+5)</text>
+
+  <!-- tester -->
+  <rect x="40" y="120" width="200" height="110" rx="10" fill="#fff" stroke="#0969da" stroke-width="1.8"/>
+  <text x="60" y="148" class="t">Attacker VM</text>
+  <text x="60" y="170" class="s">192.168.122.122</text>
+  <text x="60" y="188" class="s">KVM/QEMU, Arch Linux</text>
+  <text x="60" y="206" class="s">same /24, no router between</text>
+  <line x1="240" y1="175" x2="296" y2="175" stroke="#0969da" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="268" y="166" class="s" text-anchor="middle">HTTP</text>
+
+  <!-- application -->
+  <rect x="300" y="110" width="250" height="140" rx="10" fill="#fff" stroke="#0969da" stroke-width="1.8"/>
+  <text x="318" y="138" class="t">DVWA · :4280</text>
+  <text x="318" y="160" class="s">the only network entry point</text>
+  <text x="318" y="182" class="m" xml:space="preserve">Apache 2.4.69 (Debian)</text>
+  <text x="318" y="200" class="m" xml:space="preserve">PHP 8.5.12</text>
+  <text x="318" y="222" class="w">plain HTTP, no security headers</text>
+  <text x="318" y="240" class="s">changelog: v1.10, no ai module</text>
+
+  <!-- session -->
+  <line x1="425" y1="250" x2="425" y2="286" stroke="#6e7781" stroke-width="1.5" marker-end="url(#g)"/>
+  <rect x="300" y="290" width="250" height="168" rx="10" fill="#f6f8fa" stroke="#afb8c1" stroke-width="1.5"/>
+  <text x="318" y="316" class="h">Session layer</text>
+  <text x="318" y="340" class="m" xml:space="preserve">PHPSESSID</text>
+  <text x="318" y="356" class="w">no HttpOnly, no SameSite, 24 h</text>
+  <text x="318" y="378" class="m" xml:space="preserve">security=medium</text>
+  <text x="318" y="394" class="w">level chosen by a client cookie</text>
+  <text x="318" y="416" class="m" xml:space="preserve">user_token</text>
+  <text x="318" y="432" class="s">anti-CSRF token on forms</text>
+  <text x="318" y="450" class="s">no Secure flag (HTTP only)</text>
+
+  <!-- database -->
+  <rect x="300" y="640" width="250" height="120" rx="10" fill="#fff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="318" y="668" class="t">db · MariaDB :3306</text>
+  <text x="318" y="690" class="s">port closed to the network</text>
+  <text x="318" y="708" class="s">reached only through the app</text>
+  <text x="318" y="736" class="w">target of the injection inputs</text>
+  <path d="M620 470 C 580 470, 590 690, 554 690" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#g)"/>
+  <text x="566" y="590" class="s" transform="rotate(-90 566 590)" text-anchor="middle">SQL from the app</text>
+
+  <!-- zone A: no login -->
+  <path d="M550 150 L596 150" stroke="#0969da" stroke-width="1.8" marker-end="url(#a)"/>
+  <rect x="600" y="100" width="760" height="230" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="620" y="128" class="z">No login needed</text>
+  <rect x="620" y="142" width="230" height="172" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="636" y="166" class="h">Forms</text>
+  <text x="636" y="190" class="m" xml:space="preserve">login.php  POST</text>
+  <text x="636" y="208" class="s">username, password, user_token</text>
+  <text x="636" y="234" class="m" xml:space="preserve">setup.php  POST</text>
+  <text x="636" y="252" class="s">create_db, user_token</text>
+  <text x="636" y="276" class="w">database reset form offered</text>
+  <text x="636" y="294" class="w">without a login</text>
+  <rect x="865" y="142" width="240" height="172" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="881" y="166" class="h">Files served to anyone</text>
+  <text x="881" y="190" class="m" xml:space="preserve">CHANGELOG.md</text>
+  <text x="881" y="210" class="m" xml:space="preserve">php.ini</text>
+  <text x="881" y="230" class="m" xml:space="preserve">config/config.inc.php.dist</text>
+  <text x="881" y="250" class="m" xml:space="preserve">database/sqli.db.dist</text>
+  <text x="881" y="268" class="w">a full SQLite 3 database</text>
+  <text x="881" y="290" class="m" xml:space="preserve">README*.md, COPYING.txt</text>
+  <rect x="1120" y="142" width="225" height="172" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="1136" y="166" class="h">Disclosure and hardening</text>
+  <text x="1136" y="190" class="w">version in Server header</text>
+  <text x="1136" y="208" class="w">version in X-Powered-By</text>
+  <text x="1136" y="226" class="w">version in 404 signature</text>
+  <text x="1136" y="252" class="s">directory listing off (403)</text>
+  <text x="1136" y="270" class="s">.ht* files blocked (403)</text>
+  <text x="1136" y="288" class="s">TRACE disabled (405)</text>
+  <text x="1136" y="306" class="s">no .git exposed (404)</text>
+
+  <!-- zone C: after login -->
+  <path d="M550 210 C 575 210, 575 380, 596 380" fill="none" stroke="#0969da" stroke-width="1.8" marker-end="url(#a)"/>
+  <rect x="600" y="350" width="760" height="600" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="620" y="378" class="z">After login: 20 module routes</text>
+  <text x="868" y="378" class="s">observed at security level medium · module · input names · method</text>
+
+  <rect x="620" y="394" width="360" height="160" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="636" y="418" class="h">Injection</text>
+  <text x="636" y="444" class="m" xml:space="preserve">sqli          id          POST</text>
+  <text x="636" y="466" class="m" xml:space="preserve">sqli_blind    id          POST</text>
+  <text x="636" y="488" class="m" xml:space="preserve">exec          ip          POST</text>
+  <text x="636" y="516" class="s">id is a select list, so the value is</text>
+  <text x="636" y="532" class="s">only restricted in the browser</text>
+
+  <rect x="990" y="394" width="350" height="160" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="1006" y="418" class="h">Files</text>
+  <text x="1006" y="444" class="m" xml:space="preserve">fi       page               GET</text>
+  <text x="1006" y="462" class="s">from the menu link ?page=</text>
+  <text x="1006" y="488" class="m" xml:space="preserve">upload   uploaded           POST</text>
+  <text x="1006" y="506" class="s">multipart file, MAX_FILE_SIZE hidden</text>
+  <text x="1006" y="532" class="s">uploads/ exists, listing blocked</text>
+
+  <rect x="620" y="566" width="360" height="160" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="636" y="590" class="h">Cross-site scripting</text>
+  <text x="636" y="616" class="m" xml:space="preserve">xss_r   name                GET</text>
+  <text x="636" y="638" class="m" xml:space="preserve">xss_s   txtName, mtxMessage POST</text>
+  <text x="636" y="660" class="m" xml:space="preserve">xss_d   default             GET</text>
+  <text x="636" y="688" class="s">reflected, stored and DOM-based</text>
+  <text x="636" y="704" class="s">input points, one of each</text>
+
+  <rect x="990" y="566" width="350" height="160" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="1006" y="590" class="h">Authentication and session</text>
+  <text x="1006" y="616" class="m" xml:space="preserve">brute    username, password GET</text>
+  <text x="1006" y="636" class="m" xml:space="preserve">csrf     password_new/_conf GET</text>
+  <text x="1006" y="656" class="m" xml:space="preserve">captcha  step, password_*   POST</text>
+  <text x="1006" y="676" class="m" xml:space="preserve">weak_id  (button only)      POST</text>
+  <text x="1006" y="704" class="s">credentials and password changes</text>
+  <text x="1006" y="720" class="s">travel in GET query strings</text>
+
+  <rect x="620" y="738" width="360" height="196" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="636" y="762" class="h">Access control and redirects</text>
+  <text x="636" y="788" class="m" xml:space="preserve">bac            user_id      GET</text>
+  <text x="636" y="810" class="m" xml:space="preserve">authbypass     (no HTML form)</text>
+  <text x="636" y="832" class="m" xml:space="preserve">open_redirect  redirect     GET</text>
+  <text x="636" y="850" class="s">via source/medium.php?redirect=</text>
+  <text x="636" y="876" class="s">authbypass has no form in its HTML,</text>
+  <text x="636" y="892" class="s">so its requests need a proxy to map</text>
+
+  <rect x="990" y="738" width="350" height="196" rx="8" fill="#fff" stroke="#afb8c1"/>
+  <text x="1006" y="762" class="h">Client-side, crypto, API, settings</text>
+  <text x="1006" y="788" class="m" xml:space="preserve">javascript    token, phrase  POST</text>
+  <text x="1006" y="808" class="m" xml:space="preserve">csp           include        POST</text>
+  <text x="1006" y="828" class="m" xml:space="preserve">cryptography  token          POST</text>
+  <text x="1006" y="848" class="m" xml:space="preserve">api           name           POST</text>
+  <text x="1006" y="868" class="m" xml:space="preserve">security.php  security       POST</text>
+  <text x="1006" y="888" class="m" xml:space="preserve">phpinfo.php   (after login)</text>
+  <text x="1006" y="914" class="s">api submits with a script button</text>
+
+  <!-- legend -->
+  <g class="s">
+    <line x1="40" y1="975" x2="76" y2="975" stroke="#0969da" stroke-width="2.2" marker-end="url(#a)"/><text x="86" y="979">request path from the tester</text>
+    <line x1="290" y1="975" x2="326" y2="975" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#g)"/><text x="336" y="979">internal traffic</text>
+    <text x="470" y="979" class="w">amber text</text><text x="540" y="979">= observation that leads to a hypothesis</text>
+  </g>
+</svg>

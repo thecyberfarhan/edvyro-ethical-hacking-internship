@@ -1,0 +1,16 @@
+$ curl -s http://192.168.122.1:4280/config/config.inc.php.dist | grep -nE '^\s*\$(_DVWA|DBMS)' | sed -E "s/(db_password' \] = ).*/\1<redacted>/"
+# run from the attacker VM at 2026-12-16 22:48:08 +0500
+
+8:$DBMS = getenv('DBMS') ?: 'MySQL';
+17:$_DVWA = array();
+18:$_DVWA[ 'db_server' ]   = getenv('DB_SERVER') ?: '127.0.0.1';
+19:$_DVWA[ 'db_database' ] = getenv('DB_DATABASE') ?: 'dvwa';
+20:$_DVWA[ 'db_user' ]     = getenv('DB_USER') ?: 'dvwa';
+21:$_DVWA[ 'db_password' ] = <redacted>
+22:$_DVWA[ 'db_port']      = getenv('DB_PORT') ?: '3306';
+27:$_DVWA[ 'recaptcha_public_key' ]  = getenv('RECAPTCHA_PUBLIC_KEY') ?: '';
+28:$_DVWA[ 'recaptcha_private_key' ] = getenv('RECAPTCHA_PRIVATE_KEY') ?: '';
+33:$_DVWA[ 'default_security_level' ] = getenv('DEFAULT_SECURITY_LEVEL') ?: 'impossible';
+38:$_DVWA[ 'default_locale' ] = getenv('DEFAULT_LOCALE') ?: 'en';
+43:$_DVWA[ 'disable_authentication' ] = getenv('DISABLE_AUTHENTICATION') ?: false;
+52:$_DVWA['SQLI_DB'] = getenv('SQLI_DB') ?: MYSQL;

@@ -1,0 +1,10 @@
+$ ip -4 -br addr show enp1s0; echo; ip route get 192.168.122.1; echo; ip route
+# run from the attacker VM at 2026-12-16 22:46:24 +0500
+
+enp1s0           UP             192.168.122.122/24 
+
+192.168.122.1 dev enp1s0 src 192.168.122.122 uid 1000 
+    cache 
+
+default via 192.168.122.1 dev enp1s0 proto dhcp src 192.168.122.122 metric 100 
+192.168.122.0/24 dev enp1s0 proto kernel scope link src 192.168.122.122 metric 100 

@@ -1,0 +1,20 @@
+$ nmap -Pn -sV -sC -p 4280 192.168.122.1
+# run from the attacker VM at 2026-12-16 22:46:34 +0500
+
+Starting Nmap 7.993 ( https://nmap.org ) at 2026-12-16 22:46 +0500
+Nmap scan report for Monarch.local (192.168.122.1)
+Host is up (0.00013s latency).
+
+PORT     STATE SERVICE VERSION
+4280/tcp open  http    Apache httpd 2.4.69 ((Debian))
+| http-cookie-flags: 
+|   /: 
+|     PHPSESSID: 
+|_      httponly flag not set
+|_http-server-header: Apache/2.4.69 (Debian)
+|_http-title: Did not follow redirect to login.php
+| http-robots.txt: 1 disallowed entry 
+|_/
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 11.79 seconds

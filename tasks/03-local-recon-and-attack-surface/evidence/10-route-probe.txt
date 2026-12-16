@@ -1,0 +1,78 @@
+$ while read p; do curl -s -o /dev/null -w '%{http_code}\t%{size_download}\t%{redirect_url}\t/'"$p"'\n' http://192.168.122.1:4280/$p; done < /home/escanor/.config/Claude/scratch-workspaces/da74ad52-d93f-4cc3-be60-8e94c4b1da36/b5f3ce55-fb8f-414c-a26b-f91b8ab5aede/scratch-2026-11-02-d6fb59/edvyro-ethical-hacking-internship/tasks/03-local-recon-and-attack-surface/evidence/09-route-candidates.txt
+# run from the attacker VM at 2026-12-16 22:47:32 +0500
+
+200	3966		/about.php
+200	7134		/CHANGELOG.md
+404	317		/compose.yml
+403	320		/config/
+200	0		/config/config.inc.php
+200	2437		/config/config.inc.php.dist
+200	32485		/COPYING.txt
+403	320		/database/
+200	20480		/database/sqli.db.dist
+403	320		/docs/
+403	320		/docs/graphics/
+403	320		/dvwa/
+403	320		/dvwa/includes/
+403	320		/external/
+403	320		/external/recaptcha/
+404	317		/.git/HEAD
+404	317		/.github/
+403	320		/hackable/
+403	320		/hackable/flags/
+403	320		/hackable/uploads/
+403	320		/hackable/users/
+302	0	http://192.168.122.1:4280/login.php	/index.php
+200	40861		/instructions.php
+200	1342		/login.php
+302	0	http://192.168.122.1:4280/login.php	/logout.php
+302	0	http://192.168.122.1:4280/login.php	/phpinfo.php
+200	154		/php.ini
+200	27018		/README.ar.md
+200	23561		/README.es.md
+200	50737		/README.fa.md
+200	23623		/README.fr.md
+200	27946		/README.id.md
+200	35216		/README.it.md
+200	32720		/README.ko.md
+200	33392		/README.md
+200	30772		/README.pl.md
+200	23033		/README.pt.md
+200	54793		/README.ru.md
+200	21687		/README.tr.md
+200	53282		/README.uk.md
+200	35011		/README.vi.md
+200	18978		/README.zh.md
+200	25		/robots.txt
+200	151		/SECURITY.md
+302	0	http://192.168.122.1:4280/login.php	/security.php
+200	151		/security.txt
+403	320		/server-status
+200	4433		/setup.php
+403	320		/tests/
+404	317		/vendor/
+403	320		/vulnerabilities/
+404	317		/vulnerabilities/ai/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/api/
+404	0		/vulnerabilities/api/gen/openapi.yml
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/authbypass/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/bac/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/brute/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/captcha/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/cryptography/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/csp/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/csrf/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/exec/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/fi/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/javascript/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/open_redirect/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/sqli/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/sqli_blind/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/upload/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/view_help.php
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/view_source_all.php
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/view_source.php
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/weak_id/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/xss_d/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/xss_r/
+302	0	http://192.168.122.1:4280/login.php	/vulnerabilities/xss_s/

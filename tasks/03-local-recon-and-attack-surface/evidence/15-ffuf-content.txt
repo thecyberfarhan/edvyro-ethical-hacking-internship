@@ -1,0 +1,19 @@
+$ ffuf -s -json -u http://192.168.122.1:4280/FUZZ -w /usr/share/seclists/Discovery/Web-Content/common.txt -rate 40 -t 5 -fc 404 -noninteractive | jq -r '[.status, .length, "/"+(.input.FUZZ|@base64d), .redirectlocation] | @tsv' | sort -k3
+# run from the attacker VM at 2026-12-16 22:52:34 +0500
+
+301	362	/config	http://192.168.122.1:4280/config/
+301	364	/database	http://192.168.122.1:4280/database/
+301	360	/docs	http://192.168.122.1:4280/docs/
+301	364	/external	http://192.168.122.1:4280/external/
+200	1406	/favicon.ico	
+200	474	/.gitattributes	
+403	320	/.hta	
+403	320	/.htaccess	
+403	320	/.htpasswd	
+302	0	/index.php	login.php
+302	0	/phpinfo.php	login.php
+200	154	/php.ini	
+200	25	/robots.txt	
+200	151	/security.txt	
+403	320	/server-status	
+301	361	/tests	http://192.168.122.1:4280/tests/
