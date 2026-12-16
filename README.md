@@ -39,7 +39,7 @@ All testing in this repository targets one system: the DVWA instance in my own l
 
 | Task | Folder | Status |
 | --- | --- | --- |
-| 01: Internship announcement | none (a LinkedIn post) | Done and submitted |
+| 01: Share the offer letter on LinkedIn | [`tasks/01-share-offer-letter-on-linkedin`](tasks/01-share-offer-letter-on-linkedin/) | Done and submitted |
 | 02: Legal scope and isolated lab | [`tasks/02-legal-scope-and-isolated-lab`](tasks/02-legal-scope-and-isolated-lab/) | Done: lab diagram, setup evidence, signed rules of engagement |
 | 03 | not started | |
 | 04 | not started | |
