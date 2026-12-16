@@ -1,0 +1,13 @@
+$ systemd-detect-virt && hostnamectl   # attacking VM
+kvm
+  Virtualization: kvm
+Operating System: Arch Linux
+          Kernel: Linux 7.3.7-arch1-1
+ Hardware Vendor: QEMU
+  Hardware Model: Standard PC _Q35 + ICH9, 2009_
+
+$ ip -4 -br addr && ip route
+lo               UNKNOWN        127.0.0.1/8 
+enp1s0           UP             192.168.122.122/24 
+default via 192.168.122.1 dev enp1s0 proto dhcp src 192.168.122.122 metric 100 
+192.168.122.0/24 dev enp1s0 proto kernel scope link src 192.168.122.122 metric 100 
