@@ -10,6 +10,10 @@
 | Documented | 16 December 2026 |
 | Target | DVWA at `http://192.168.122.1:4280`, on the lab network only |
 
+## Summary
+
+I set up DVWA in Docker on my own machine and test it from a separate virtual machine on a private virtual network, with nothing exposed to the internet. Before any testing, I wrote and signed rules of engagement that define the target, the allowed techniques, the exclusions and when to stop. Everything in this folder was checked from the testing machine, and the evidence is included.
+
 ## Deliverables
 
 | Deliverable | Where |
@@ -17,6 +21,15 @@
 | Lab diagram | [`lab-diagram.svg`](lab-diagram.svg) (also as [PNG](lab-diagram.png)), shown below |
 | Setup evidence | [Setup evidence](#setup-evidence) below, with raw output and screenshots in [`evidence/`](evidence/) |
 | Signed personal rules of engagement | [`rules-of-engagement.md`](rules-of-engagement.md), and as a [PDF](rules-of-engagement.pdf) |
+
+## Passing checklist
+
+| EdVyro checklist item | Where it is met |
+| --- | --- |
+| Set up a local target such as OWASP Juice Shop or DVWA | DVWA in Docker on the host, verified from the attacker VM: [Setup evidence](#setup-evidence) |
+| Isolate the lab from public networks and document the topology | [Lab diagram](#lab-diagram) and [Isolation from public networks](#isolation-from-public-networks) |
+| Define the target, allowed techniques, exclusions and stop conditions | [Rules of engagement](rules-of-engagement.md): scope and testing window (section 4), permitted activities (6), prohibited activities (7), stop conditions (9) |
+| Put the work and a short explanation in one public link | This folder, with the [Summary](#summary) above |
 
 ## Lab diagram
 

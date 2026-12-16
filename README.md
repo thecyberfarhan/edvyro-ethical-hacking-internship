@@ -45,6 +45,8 @@ All testing in this repository targets one system: the DVWA instance in my own l
 | 04 | not started | |
 | 05 | not started | |
 
+Findings use one shared format: [`docs/finding-report-template.md`](docs/finding-report-template.md).
+
 ## Findings
 
 No vulnerability testing has been written up yet; that starts with the next task. Task 02 records how the lab is built and isolated.
