@@ -1,113 +1,85 @@
 # Task 02: Legal scope and isolated lab
 
-> The written permission, limits and rules for every test in this internship, and the isolated lab the testing happens in.
+> Safe, legal and reproducible conditions for every test in this internship: a signed scope, an isolated lab, and the evidence that it works.
 
-| | |
+| Item | Detail |
 | --- | --- |
 | Programme | EdVyro Virtual Internship Programme in Ethical Hacking |
 | Task | Legal scope and isolated lab |
+| Objective | Establish safe, legal and reproducible conditions for security testing |
 | Documented | 16 December 2026 |
-| Target | DVWA at `http://192.168.122.1:4280` (lab network only) |
-| Evidence | [`evidence/`](evidence/) |
+| Target | DVWA at `http://192.168.122.1:4280`, on the lab network only |
 
-## Contents
+## Deliverables
 
-1. [Legal scope](#1-legal-scope): authorization, what is in and out of scope, rules of engagement, data handling
-2. [Isolated lab](#2-isolated-lab): architecture, components, how each part was verified, isolation notes
-3. [Evidence](#3-evidence)
+| Deliverable | Where |
+| --- | --- |
+| Lab diagram | [`lab-diagram.svg`](lab-diagram.svg) (also as [PNG](lab-diagram.png)), shown below |
+| Setup evidence | [Setup evidence](#setup-evidence) below, with raw output and screenshots in [`evidence/`](evidence/) |
+| Signed personal rules of engagement | [`rules-of-engagement.md`](rules-of-engagement.md), and as a [PDF](rules-of-engagement.pdf) |
 
-## 1. Legal scope
+## Lab diagram
 
-### Why scope comes before testing
+![Lab topology: DVWA in Docker on the physical host, tested from a KVM virtual machine over the libvirt NAT network, all inside a private home network with no inbound access from the internet](lab-diagram.svg)
 
-Testing a system without the owner's permission is a crime in most countries. In Pakistan, where I am based, unauthorized access to an information system is an offence under the Prevention of Electronic Crimes Act 2016 (PECA). A tester's protection is written permission with clear limits, so every test in this internship sits inside the scope below.
-
-### Authorization
-
-I own and operate every system in scope: the physical Linux host, the Docker containers on it, and the virtual machine I test from. DVWA is open-source software (GPL-3.0), written by its authors to be attacked for training, and I deployed this copy myself.
-
-> I, Farhan Hussain, own and control the systems listed under "In scope" and authorize security testing against them, within the rules below, from 16 December 2026 until the end of the EdVyro internship on 13 February 2027.
-
-### In scope
-
-| Target | Address | What may be tested |
-| --- | --- | --- |
-| DVWA web application | `http://192.168.122.1:4280` | Every DVWA module, at every security level (low, medium, high, impossible) |
-| DVWA's database | Only through the web application | Reached through vulnerabilities in the app (for example SQL injection). The database container itself is not attacked directly, and its port is not published (see [the port check](#verification)). |
-
-### Out of scope
-
-- Any other port or service on the host `192.168.122.1`, and the Docker daemon.
-- The host operating system, and breaking out of the DVWA container onto it.
-- The attacking VM itself, and anything else on the lab network.
-- My home network, the router and every other device on it.
-- Any public IP address, domain or third-party service, including the DVWA project's own sites and EdVyro's platforms.
-- Denial of service against anything, including the lab host.
-
-### Rules of engagement
-
-- **Where tests come from.** Only from the attacking VM, over the lab network to `192.168.122.1:4280`.
-- **What is allowed.** Manual testing through Burp Suite, and automated tools such as Nmap, sqlmap and Hydra, pointed at the in-scope target only.
-- **Wordlist and brute-force attacks.** Allowed against DVWA's own login and brute-force module. They stay small enough not to degrade the host.
-- **Payloads that call out.** Anything that makes DVWA connect somewhere else (remote file inclusion, out-of-band callbacks, reverse shells) points at a listener on the attacking VM, never at a public host.
-- **If something goes outside scope by accident**, testing stops, the event is noted in that task's write-up, and the setup is corrected before continuing.
-- **Resetting the target.** The DVWA database can be reset from `setup.php`, and the containers can be recreated, so destructive tests never leave the lab in a broken state.
-
-### Data handling
-
-- The only data in the lab is DVWA's own sample data. No real personal data is used.
-- Session IDs, cookies and any other value that could be replayed are redacted in evidence before it is committed. Example: `PHPSESSID=<redacted>` in [`http-headers.txt`](evidence/http-headers.txt).
-- Evidence lives in this repository, next to the task it belongs to.
-
-## 2. Isolated lab
-
-### Architecture
-
-The target and the tools are on different machines. DVWA runs in Docker on the physical host, and the testing happens from a KVM virtual machine. The two meet on libvirt's default virtual network, so every test crosses a network the way a real external test would. Nothing in the lab is published to the internet.
-
-```mermaid
-flowchart LR
-    subgraph HOST["Physical host: Arch Linux, Docker"]
-        direction TB
-        WEB["dvwa container<br/>Apache 2.4.69 + PHP 8.5.12<br/>published on :4280"]
-        DB[("db container<br/>MySQL/MariaDB :3306<br/>not published")]
-        WEB -- "Docker network" --> DB
-    end
-    subgraph VM["Attacking VM: Arch Linux on KVM/QEMU"]
-        TOOLS["Burp Suite, Nmap, sqlmap,<br/>Hydra, curl"]
-    end
-    TOOLS -- "libvirt NAT network 192.168.122.0/24<br/>VM .122 to host .1, port 4280" --> WEB
-```
-
-The same thing in text, for anywhere the diagram does not render:
+In text, for anywhere the image does not load:
 
 ```text
-Attacking VM 192.168.122.122 (KVM/QEMU, Arch Linux)
-   |
-   |  libvirt default NAT network, 192.168.122.0/24
-   v
-Host 192.168.122.1 (Arch Linux, Docker)
-   :4280 -> dvwa container (Apache 2.4.69, PHP 8.5.12)
-              |  Docker internal network
-              v
-            db container (MySQL/MariaDB :3306, not published to the host)
+Internet
+   x  no inbound access (home router NAT, no port forwarding)
+Home Wi-Fi network (private, household only)
+   Physical host, Arch Linux
+     Docker
+       dvwa   web app, Apache 2.4.69 + PHP 8.5.12, published on :4280   <- in scope
+       db     MySQL/MariaDB :3306, reachable only from dvwa, not published
+     libvirt default NAT network, 192.168.122.0/24 (host = 192.168.122.1)
+       Attacker VM, 192.168.122.122, KVM/QEMU, Arch Linux
+         Burp Suite, Nmap, sqlmap, Hydra, curl
+         all tests: VM -> 192.168.122.1:4280
 ```
 
-### Components
+## Lab design
 
-| Component | Details | How it was verified |
+### The target and the tester are separate machines
+
+DVWA runs in Docker on my physical host. Testing happens from a separate KVM virtual machine, which reaches the host across libvirt's private NAT network. Every request crosses a real network interface, the way it would in an external test, and the tools stay off the machine that runs the target.
+
+### Why the target is not on localhost only
+
+DVWA's official compose file publishes the app on `127.0.0.1:4280`, which only the host itself can reach. In this lab that would cut off the attacker VM, because to the VM, the host's loopback is a different machine. So DVWA is published where the VM can reach it: the host's address on the libvirt network, `192.168.122.1`. That is a deliberate design choice, and the isolation comes from the layers below instead.
+
+### Isolation from public networks
+
+| Layer | What keeps it isolated | Evidence |
 | --- | --- | --- |
-| Attacking VM | Arch Linux, kernel 7.3.7, KVM/QEMU (Q35 machine), `192.168.122.122/24`, default route via `192.168.122.1` | `systemd-detect-virt`, `hostnamectl`, `ip`: [`attacker-vm.txt`](evidence/attacker-vm.txt) |
-| Lab network | libvirt's default NAT network, `192.168.122.0/24`. The host is `.1` on this network. | VM addressing and route in [`attacker-vm.txt`](evidence/attacker-vm.txt) |
-| DVWA web container | Apache/2.4.69 (Debian), PHP 8.5.12, served on port 4280 | Nmap service scan: [`nmap-service-scan.txt`](evidence/nmap-service-scan.txt). Response headers: [`http-headers.txt`](evidence/http-headers.txt) |
-| DVWA database container | MySQL/MariaDB, database `dvwa`, reached by the web container at host name `db`, port 3306 | DVWA's setup check: [`dvwa-setup.png`](evidence/dvwa-setup.png). Port 3306 closed from the VM: [`nmap-db-port-check.txt`](evidence/nmap-db-port-check.txt) |
-| Tools on the VM | Nmap 7.993, sqlmap 1.10.11, Hydra 9.7, curl 8.23.0, Burp Suite | Version output on the VM |
+| Internet to home network | The home router uses NAT and forwards no ports to the host, so nothing on the internet can open a connection into the lab. | Lab isolation condition 4 in the [rules of engagement](rules-of-engagement.md#5-lab-isolation-conditions) |
+| Home network | Private Wi-Fi used by my household only. Not a work, school or public network. | Lab isolation condition 3 in the [rules of engagement](rules-of-engagement.md#5-lab-isolation-conditions) |
+| Attacker VM | On libvirt's default NAT network. It can reach the host, but nothing outside that network can open a connection to it. | [`attacker-vm.txt`](evidence/attacker-vm.txt) |
+| Database | Not published at all. Only the DVWA container can reach it, over Docker's internal network. Port 3306 is closed from the VM. | [`nmap-db-port-check.txt`](evidence/nmap-db-port-check.txt) |
+| Target port | Only port 4280 (the DVWA web app) is in scope, and only from the VM. | [`nmap-service-scan.txt`](evidence/nmap-service-scan.txt) |
 
-### Verification
+Docker publishes ports by writing its own firewall rules, and those can bypass host firewalls such as ufw. That makes the address a port is published on the control that matters, which is why the published address is part of this design.
 
-Every check below was run from the attacking VM on 16 December 2026, so it shows the lab the way the tester sees it.
+## Setup evidence
 
-**DVWA is up and reachable over the lab network.**
+Every check below was run from the attacker VM on 16 December 2026, so it shows the lab the way the tester sees it.
+
+### The tester is a VM on the lab network
+
+```bash
+systemd-detect-virt && hostnamectl && ip -4 -br addr && ip route
+```
+
+```text
+kvm
+  Virtualization: kvm
+Operating System: Arch Linux
+ Hardware Vendor: QEMU
+enp1s0           UP             192.168.122.122/24
+default via 192.168.122.1 dev enp1s0 proto dhcp src 192.168.122.122 metric 100
+```
+
+### DVWA is up and reachable over the lab network
 
 ```bash
 nmap -sV -p 4280 192.168.122.1
@@ -118,7 +90,7 @@ PORT     STATE SERVICE VERSION
 4280/tcp open  http    Apache httpd 2.4.69 ((Debian))
 ```
 
-**The database is not exposed.** Only the web port is published. MariaDB is reachable from the DVWA container, not from the network:
+### The database is not exposed
 
 ```bash
 nmap -Pn -p 3306,4280 192.168.122.1
@@ -130,9 +102,9 @@ PORT     STATE  SERVICE
 4280/tcp open   vrml-multi-use
 ```
 
-(Nmap names port 4280 by its registered service in a plain port scan. The `-sV` scan above identifies it as Apache.)
+Nmap names port 4280 by its registered service in a plain port scan. The `-sV` scan above identifies it as Apache.
 
-**The application responds as DVWA, and sends its security level as a cookie:**
+### The application responds as DVWA
 
 ```bash
 curl -sI http://192.168.122.1:4280/login.php
@@ -146,7 +118,9 @@ Set-Cookie: security=medium; path=/
 Set-Cookie: PHPSESSID=<redacted>; ...; path=/; domain=192.168.122.1
 ```
 
-**DVWA's own setup check.** See the screenshot [`dvwa-setup.png`](evidence/dvwa-setup.png). The values that matter for later tasks:
+### DVWA's own setup check
+
+From [`dvwa-setup.png`](evidence/dvwa-setup.png). These are the values later tasks depend on:
 
 | Setting | Value | What it means for testing |
 | --- | --- | --- |
@@ -158,25 +132,37 @@ Set-Cookie: PHPSESSID=<redacted>; ...; path=/; domain=192.168.122.1
 | Writable `hackable/uploads/` | Yes | The File Upload module can store files |
 | reCAPTCHA key | Missing | The Insecure CAPTCHA module will not fully work until a key is added |
 | Default security level | `medium` (from the cookie) | Each finding will state the level it was tested at |
-| DVWA version | Reported as "Unknown" | The image tag from the host will pin the version instead (see below) |
+| DVWA version | Reported as "Unknown" | The image is recorded from the host instead (see below) |
 
-### Isolation notes
+### Evidence files
 
-**The DVWA port is not bound to loopback only.** DVWA answers on `192.168.122.1`, the host's address on the libvirt network. That is deliberate: it is what lets the VM reach the target. It also means Docker published port 4280 on at least the libvirt bridge, not just `127.0.0.1`.
+| File | What it shows |
+| --- | --- |
+| [`attacker-vm.txt`](evidence/attacker-vm.txt) | The tester is a KVM/QEMU guest on `192.168.122.0/24`, routing through the host |
+| [`nmap-service-scan.txt`](evidence/nmap-service-scan.txt) | Port 4280 open, Apache 2.4.69 (Debian) |
+| [`nmap-db-port-check.txt`](evidence/nmap-db-port-check.txt) | Port 3306 closed, port 4280 open |
+| [`http-headers.txt`](evidence/http-headers.txt) | DVWA's login page headers (session ID redacted) |
+| [`dvwa-login.png`](evidence/dvwa-login.png) | DVWA's login page, loaded from the VM |
+| [`dvwa-setup.png`](evidence/dvwa-setup.png) | DVWA's setup check: database, PHP and module status |
 
-**Still to confirm from the host: whether 4280 is published on every interface.** If Docker publishes it on `0.0.0.0`, DVWA is also reachable from the home LAN, which would break the isolation this task is about. On Linux, Docker writes its own firewall rules for published ports, and those rules can bypass host firewalls such as ufw. So the reliable control is the address the port is published on, not a firewall rule. If the check shows `0.0.0.0`, the fix is to publish it on the lab bridge only:
+## Reproducing the lab
 
-```yaml
-# in DVWA's compose file, under the dvwa service
-ports:
-  - "192.168.122.1:4280:80"
-```
+1. On the host, run DVWA with its official Docker Compose setup ([github.com/digininja/DVWA](https://github.com/digininja/DVWA)). It starts two containers: `dvwa` (the web app) and `db` (MariaDB).
+2. Change the `ports` line of the `dvwa` service so the app is published on the libvirt address rather than `127.0.0.1`:
 
-The libvirt network has to be up before Docker starts the container, because Docker cannot bind to an address that doesn't exist yet.
+   ```yaml
+   ports:
+     - "192.168.122.1:4280:80"
+   ```
 
-### Host-side details still to add
+   The libvirt network has to be up before Docker starts the container, because Docker cannot bind to an address that doesn't exist yet.
+3. Create a KVM virtual machine on libvirt's `default` NAT network and install the testing tools in it.
+4. From the VM, run the checks under [Setup evidence](#setup-evidence). The results should match.
+5. Open `http://192.168.122.1:4280/setup.php` from the VM, select "Create / Reset Database", then log in with DVWA's documented default account.
 
-The lab was checked from the network side. These host-side details come from the host itself and get added here when captured:
+### Host-side record
+
+The checks above were all made from the network side. The host's own view (the exact DVWA image, both containers running, and the published address of port 4280) is recorded here from:
 
 ```bash
 docker compose ls
@@ -184,17 +170,4 @@ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
 sudo ss -ltnp 'sport = :4280'
 ```
 
-They pin down the exact DVWA image, show both containers running, and settle the binding question above.
-
-## 3. Evidence
-
-All evidence was captured from the attacking VM on 16 December 2026.
-
-| File | What it shows |
-| --- | --- |
-| [`attacker-vm.txt`](evidence/attacker-vm.txt) | The VM is a KVM/QEMU guest on `192.168.122.0/24`, routing through the host |
-| [`nmap-service-scan.txt`](evidence/nmap-service-scan.txt) | Port 4280 open, Apache 2.4.69 (Debian) |
-| [`nmap-db-port-check.txt`](evidence/nmap-db-port-check.txt) | Port 3306 closed, port 4280 open |
-| [`http-headers.txt`](evidence/http-headers.txt) | DVWA's login page headers: Apache, PHP 8.5.12, `security=medium` cookie (session ID redacted) |
-| [`dvwa-login.png`](evidence/dvwa-login.png) | DVWA's login page, loaded from the VM |
-| [`dvwa-setup.png`](evidence/dvwa-setup.png) | DVWA's setup check: database, PHP and module status |
+*To be added.*

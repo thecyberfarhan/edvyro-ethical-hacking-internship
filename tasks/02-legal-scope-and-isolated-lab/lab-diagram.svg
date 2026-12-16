@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Lab topology: DVWA on the physical host, tested from a KVM virtual machine over the libvirt NAT network</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0969da"/>
+    </marker>
+    <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6e7781"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="800" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="40" y="46" font-size="22" font-weight="700" fill="#1f2328">Lab topology</text>
+  <text x="40" y="70" font-size="13" fill="#57606a">EdVyro Task 02 · Legal scope and isolated lab · documented 16 December 2026</text>
+
+  <!-- internet -->
+  <rect x="80" y="100" width="180" height="56" rx="28" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="170" y="134" font-size="15" font-weight="600" fill="#57606a" text-anchor="middle">Internet</text>
+  <line x1="170" y1="156" x2="170" y2="258" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g stroke="#cf222e" stroke-width="3" stroke-linecap="round">
+    <line x1="160" y1="171" x2="180" y2="191"/>
+    <line x1="180" y1="171" x2="160" y2="191"/>
+  </g>
+  <text x="192" y="186" font-size="12" fill="#cf222e">no inbound access</text>
+
+  <!-- home network -->
+  <rect x="40" y="208" width="1200" height="530" rx="16" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="64" y="238" font-size="14" font-weight="700" fill="#1f2328">Home Wi-Fi network</text>
+  <text x="64" y="256" font-size="12" fill="#57606a">Private, household only. Not a work or public network.</text>
+
+  <!-- router -->
+  <rect x="70" y="290" width="200" height="84" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="170" y="322" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Home router</text>
+  <text x="170" y="342" font-size="12" fill="#57606a" text-anchor="middle">NAT to the internet</text>
+  <text x="170" y="358" font-size="12" fill="#57606a" text-anchor="middle">no port forwarding to the host</text>
+  <line x1="270" y1="332" x2="316" y2="332" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="293" y="324" font-size="11" fill="#6e7781" text-anchor="middle">LAN</text>
+
+  <!-- physical host -->
+  <rect x="318" y="282" width="892" height="430" rx="12" fill="#ffffff" stroke="#6e7781" stroke-width="1.8"/>
+  <text x="342" y="312" font-size="15" font-weight="700" fill="#1f2328">Physical host · Arch Linux</text>
+  <text x="342" y="331" font-size="12" fill="#57606a">Runs Docker (the target) and libvirt/KVM (the tester)</text>
+
+  <!-- docker -->
+  <rect x="342" y="352" width="410" height="336" rx="10" fill="#f6f8fa" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="362" y="378" font-size="13" font-weight="700" fill="#1f2328">Docker</text>
+  <text x="418" y="378" font-size="12" fill="#57606a">internal container network</text>
+
+  <rect x="372" y="396" width="350" height="116" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.8"/>
+  <text x="392" y="424" font-size="14" font-weight="700" fill="#1f2328">dvwa · web application</text>
+  <text x="392" y="446" font-size="12" fill="#57606a">Apache 2.4.69 (Debian) · PHP 8.5.12</text>
+  <text x="392" y="466" font-size="12" fill="#57606a">container port 80, published on host port 4280</text>
+  <text x="392" y="492" font-size="12" font-weight="600" fill="#0969da">In scope</text>
+
+  <line x1="547" y1="512" x2="547" y2="560" stroke="#6e7781" stroke-width="1.6" marker-end="url(#arrow-grey)"/>
+  <text x="557" y="541" font-size="11" fill="#6e7781">SQL, inside Docker only</text>
+
+  <rect x="372" y="562" width="350" height="104" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="392" y="590" font-size="14" font-weight="700" fill="#1f2328">db · database</text>
+  <text x="392" y="612" font-size="12" fill="#57606a">MySQL/MariaDB on port 3306</text>
+  <text x="392" y="632" font-size="12" fill="#57606a">not published to the host (port 3306 closed)</text>
+  <text x="392" y="652" font-size="12" fill="#57606a">reached only through the web application</text>
+
+  <!-- libvirt -->
+  <rect x="790" y="352" width="396" height="336" rx="10" fill="#f6f8fa" stroke="#afb8c1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="810" y="378" font-size="13" font-weight="700" fill="#1f2328">libvirt default NAT network</text>
+  <text x="810" y="396" font-size="12" fill="#57606a">virbr0 · 192.168.122.0/24 · host is 192.168.122.1</text>
+
+  <rect x="830" y="420" width="330" height="200" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.8"/>
+  <text x="850" y="448" font-size="14" font-weight="700" fill="#1f2328">Attacker VM</text>
+  <text x="850" y="470" font-size="12" fill="#57606a">KVM/QEMU guest · Arch Linux</text>
+  <text x="850" y="490" font-size="12" fill="#57606a">192.168.122.122</text>
+  <text x="850" y="520" font-size="12" font-weight="600" fill="#1f2328">Tools</text>
+  <text x="850" y="540" font-size="12" fill="#57606a">Burp Suite · Nmap 7.993 · sqlmap 1.10.11</text>
+  <text x="850" y="560" font-size="12" fill="#57606a">Hydra 9.7 · curl 8.23.0</text>
+  <text x="850" y="596" font-size="12" font-weight="600" fill="#0969da">All testing starts here</text>
+
+  <!-- test traffic -->
+  <path d="M830 470 C 790 470, 770 452, 726 452" fill="none" stroke="#0969da" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="778" y="434" font-size="11" font-weight="600" fill="#0969da" text-anchor="middle">HTTP</text>
+  <text x="772" y="500" font-size="11" fill="#0969da" text-anchor="middle">to</text>
+  <text x="772" y="514" font-size="11" fill="#0969da" text-anchor="middle">:4280</text>
+
+  <text x="810" y="660" font-size="11" fill="#6e7781">The VM reaches the host only on this network.</text>
+  <text x="810" y="676" font-size="11" fill="#6e7781">Nothing outside it can reach the VM.</text>
+
+  <!-- legend -->
+  <g font-size="12" fill="#57606a">
+    <line x1="60" y1="770" x2="96" y2="770" stroke="#0969da" stroke-width="2.2" marker-end="url(#arrow)"/>
+    <text x="106" y="774">test traffic (in scope)</text>
+    <line x1="270" y1="770" x2="306" y2="770" stroke="#6e7781" stroke-width="1.6" marker-end="url(#arrow-grey)"/>
+    <text x="316" y="774">internal application traffic</text>
+    <g stroke="#cf222e" stroke-width="2.5" stroke-linecap="round"><line x1="510" y1="763" x2="524" y2="777"/><line x1="524" y1="763" x2="510" y2="777"/></g>
+    <text x="534" y="774">blocked</text>
+    <rect x="610" y="762" width="30" height="16" rx="4" fill="none" stroke="#afb8c1" stroke-dasharray="5 4"/>
+    <text x="650" y="774">network boundary</text>
+  </g>
+</svg>

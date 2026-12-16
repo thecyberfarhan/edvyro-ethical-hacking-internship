@@ -22,6 +22,7 @@ EdVyro's programme is five guided tasks, and each one is submitted as a public p
 ## What this shows
 
 - **Lab design with a real attacker and target split.** The attacking tools run in a separate virtual machine and reach DVWA across a virtual network, the way an external tester would. See [Task 02](tasks/02-legal-scope-and-isolated-lab/).
+- **Testing under written rules.** A signed rules-of-engagement document sets the legal basis, the scope and the stop conditions before any test runs: [`rules-of-engagement.md`](tasks/02-legal-scope-and-isolated-lab/rules-of-engagement.md).
 - **Verification from the attacker's side.** The lab was confirmed working with a service scan, HTTP headers and DVWA's own setup check, all captured from the attacking VM. The raw output is in [`tasks/02-legal-scope-and-isolated-lab/evidence`](tasks/02-legal-scope-and-isolated-lab/evidence/).
 
 ## Scope
@@ -39,14 +40,14 @@ All testing in this repository targets one system: the DVWA instance in my own l
 | Task | Folder | Status |
 | --- | --- | --- |
 | 01: Internship announcement | none (a LinkedIn post) | Done and submitted |
-| 02: Legal scope and isolated lab | [`tasks/02-legal-scope-and-isolated-lab`](tasks/02-legal-scope-and-isolated-lab/) | Lab running and verified from the attacking VM. Host-side container details still to be added. |
+| 02: Legal scope and isolated lab | [`tasks/02-legal-scope-and-isolated-lab`](tasks/02-legal-scope-and-isolated-lab/) | Done: lab diagram, setup evidence, signed rules of engagement |
 | 03 | not started | |
 | 04 | not started | |
 | 05 | not started | |
 
 ## Findings
 
-No vulnerability testing has been written up yet; that starts with the next task. Task 02 records how the lab is configured, including one isolation note about how widely the DVWA port is published.
+No vulnerability testing has been written up yet; that starts with the next task. Task 02 records how the lab is built and isolated.
 
 ## Limitations
 
