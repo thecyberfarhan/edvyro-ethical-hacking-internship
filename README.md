@@ -43,13 +43,13 @@ All testing in this repository targets one system: the DVWA instance in my own l
 | 02: Legal scope and isolated lab | [`tasks/02-legal-scope-and-isolated-lab`](tasks/02-legal-scope-and-isolated-lab/) | Done: lab diagram, setup evidence, signed rules of engagement |
 | 03: Local recon and attack surface map | [`tasks/03-local-recon-and-attack-surface`](tasks/03-local-recon-and-attack-surface/) | Done: sanitized command log, service inventory, attack surface diagram, 24 hypotheses |
 | 04: Web testing lab | [`tasks/04-web-testing-lab`](tasks/04-web-testing-lab/) | Done: 10 findings with evidence, root cause, impact and fixes |
-| 05 | not started | |
+| 05: Penetration test report and retest | [`tasks/05-pentest-report-and-retest`](tasks/05-pentest-report-and-retest/) | Done: full report (MD + PDF) with retest appendix; 6 of 10 findings verified resolved |
 
 Findings use one shared format: [`docs/finding-report-template.md`](docs/finding-report-template.md).
 
 ## Findings
 
-No vulnerability has been confirmed yet. Task 02 records how the lab is built and isolated, and Task 03 maps the attack surface into 24 hypotheses that the testing tasks confirm or rule out.
+Task 04 confirmed ten findings against the lab DVWA with sanitized evidence, and Task 05 reports them and verifies closure: the six code-level findings are resolved on retest, the other four have proposed remediations. Task 02 records how the lab is built and isolated; Task 03 maps the attack surface.
 
 ## Limitations
 

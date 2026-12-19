@@ -1,0 +1,7 @@
+# Stored XSS: submit a script in the guestbook, then reload the page
+# level=impossible  2026-12-20 04:01:52 +0500
+$ POST /vulnerabilities/xss_s/  txtName=edvyro-test  mtxMessage=<script>alert(1)</script>
+
+edvyro-test
+&lt;script&gt;
+# (a <script> line = stored unencoded; &lt;script&gt; = encoded/safe)

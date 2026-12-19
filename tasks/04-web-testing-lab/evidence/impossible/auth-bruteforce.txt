@@ -1,0 +1,10 @@
+# Authentication: five wrong logins in a row on the brute-force module
+# level=impossible  2026-12-20 04:01:52 +0500
+$ GET /vulnerabilities/brute/?username=admin&password=wrong{1..5}&Login=Login
+
+attempt 1: <no lockout message>
+attempt 2: <no lockout message>
+attempt 3: <no lockout message>
+attempt 4: <no lockout message>
+attempt 5: <no lockout message>
+# (same 'incorrect' every time, no lockout or delay = brute force is not limited)
