@@ -19,7 +19,7 @@ In one twelve-minute session from the attacker VM, I confirmed the target sits i
 
 | Deliverable | Where |
 | --- | --- |
-| Sanitized command log | [`evidence/command-log.txt`](evidence/command-log.txt): every command, timestamped, with the output file it produced |
+| Sanitized command log | [`evidence/command-log.txt`](evidence/command-log.txt): every command, timestamped, with the output file it produced. Also laid out step by step in [Recon procedure](#recon-procedure). |
 | Service inventory | [Service inventory](#service-inventory) below |
 | Attack surface diagram | [`attack-surface.svg`](attack-surface.svg) (also as [PNG](attack-surface.png)), shown below |
 | Observation to hypothesis map | [Observations and hypotheses](#observations-and-hypotheses) below |
@@ -45,6 +45,73 @@ Recon was planned around the rules of engagement, not around the tools:
 - **Low noise.** Routes were taken from DVWA's public source tree and confirmed one request each, instead of brute-forcing the target. One wordlist pass then checked for anything outside the source tree, capped at 40 requests per second.
 - **Sanitized logging.** Every command ran through a logger that records the time and purpose, and saves the output with session IDs and anti-CSRF tokens replaced by `<redacted>`. No secret appears in the evidence. Where a file contains one (the config template's database password), it is redacted.
 - **Authenticated pages, recorded without credentials.** Module pages need a login. I ran [`collect-auth-surface.sh`](evidence/collect-auth-surface.sh), which asks for the DVWA login at a prompt, records only form fields and parameter names (never values), deletes its cookie file and logs out. It refuses to run against any target but the lab.
+
+## Recon procedure
+
+The commands in the order they were run, from the attacker VM. Exact timestamps and full output are in the [command log](evidence/command-log.txt).
+
+**1. Confirm the target is inside the lab** ([`01`](evidence/01-scope-check.txt))
+
+```bash
+ip -4 -br addr show enp1s0
+ip route get 192.168.122.1
+```
+
+**2. Services, on the two lab ports only** ([`02`](evidence/02-nmap-scoped.txt), [`03`](evidence/03-nmap-service-scripts.txt))
+
+```bash
+nmap -Pn -p 3306,4280 192.168.122.1
+nmap -Pn -sV -sC -p 4280 192.168.122.1
+```
+
+`-sC` runs Nmap's default scripts, which are the safe, non-intrusive set.
+
+**3. HTTP layer: headers, methods, error page, robots, fingerprint** ([`04`](evidence/04-http-headers.txt) to [`08`](evidence/08-whatweb.txt))
+
+```bash
+for p in / /login.php /setup.php /about.php /instructions.php; do curl -s -o /dev/null -D - "http://192.168.122.1:4280$p"; done
+curl -s -i -X OPTIONS http://192.168.122.1:4280/login.php
+curl -s -i -X TRACE http://192.168.122.1:4280/
+curl -s -i http://192.168.122.1:4280/does-not-exist-recon-check
+curl -s -i http://192.168.122.1:4280/robots.txt
+whatweb -a 3 http://192.168.122.1:4280/login.php
+```
+
+**4. Routes: candidates from DVWA's public source, one request each** ([`09`](evidence/09-route-candidates.txt), [`10`](evidence/10-route-probe.txt))
+
+```bash
+gh api 'repos/digininja/DVWA/git/trees/master?recursive=1' -q '.tree[].path' > tree.txt   # read from GitHub, not from the target
+while read p; do curl -s -o /dev/null -w '%{http_code}\t%{size_download}\t%{redirect_url}\t/'"$p"'\n' "http://192.168.122.1:4280/$p"; done < evidence/09-route-candidates.txt
+```
+
+A 302 to `login.php` means the route exists behind the login, 403 means it exists with listing blocked, 404 means it is absent.
+
+**5. Anything outside the source tree, rate-limited** ([`15`](evidence/15-ffuf-content.txt))
+
+```bash
+ffuf -u http://192.168.122.1:4280/FUZZ -w /usr/share/seclists/Discovery/Web-Content/common.txt -rate 40 -t 5 -fc 404
+```
+
+**6. Files the route check found served without login** ([`11`](evidence/11-changelog-version.txt) to [`14`](evidence/14-config-template.txt), [`16`](evidence/16-gitattributes.txt))
+
+```bash
+curl -s http://192.168.122.1:4280/CHANGELOG.md | head -12
+curl -s http://192.168.122.1:4280/php.ini
+curl -s http://192.168.122.1:4280/database/sqli.db.dist | head -c 16 | xxd   # file type only; the file is not kept
+curl -s http://192.168.122.1:4280/config/config.inc.php.dist                 # the password value is redacted in the evidence
+curl -s http://192.168.122.1:4280/.gitattributes
+```
+
+**7. Visible inputs, before and after login** ([`17`](evidence/17-unauth-forms.txt), [`18`](evidence/18-auth-surface.txt))
+
+```bash
+for p in login.php setup.php; do curl -s "http://192.168.122.1:4280/$p" | python3 evidence/forms.py; done
+./evidence/collect-auth-surface.sh
+```
+
+[`forms.py`](evidence/forms.py) prints each form's method, action and input names, never values. [`collect-auth-surface.sh`](evidence/collect-auth-surface.sh) asks for the DVWA login, runs `forms.py` on every module page, then logs out and deletes its cookie file.
+
+**8. Map and record.** Each result went into the [service inventory](#service-inventory), the [attack surface diagram](#attack-surface-diagram) and one or more [hypotheses](#observations-and-hypotheses).
 
 ## Attack surface diagram
 

@@ -19,15 +19,15 @@ I set up DVWA in Docker on my own machine and test it from a separate virtual ma
 | Deliverable | Where |
 | --- | --- |
 | Lab diagram | [`lab-diagram.svg`](lab-diagram.svg) (also as [PNG](lab-diagram.png)), shown below |
-| Setup evidence | [Setup evidence](#setup-evidence) below, with raw output and screenshots in [`evidence/`](evidence/) |
+| Setup evidence | [Setup procedure](#setup-procedure) (every command used to build the lab) and [Setup evidence](#setup-evidence) (checks from the attacker VM), with raw output and screenshots in [`evidence/`](evidence/) |
 | Signed personal rules of engagement | [`rules-of-engagement.md`](rules-of-engagement.md), and as a [PDF](rules-of-engagement.pdf) |
 
 ## Passing checklist
 
 | EdVyro checklist item | Where it is met |
 | --- | --- |
-| Set up a local target such as OWASP Juice Shop or DVWA | DVWA in Docker on the host, verified from the attacker VM: [Setup evidence](#setup-evidence) |
-| Isolate the lab from public networks and document the topology | [Lab diagram](#lab-diagram) and [Isolation from public networks](#isolation-from-public-networks) |
+| Set up a local target such as OWASP Juice Shop or DVWA | DVWA in Docker on the host: [Setup procedure](#setup-procedure), verified from the attacker VM in [Setup evidence](#setup-evidence) |
+| Isolate the lab from public networks and document the topology | [Lab diagram](#lab-diagram), [Isolation from public networks](#isolation-from-public-networks) and the network setup in [stage 2](#2-the-lab-network-and-the-attacker-vm-libvirtkvm) |
 | Define the target, allowed techniques, exclusions and stop conditions | [Rules of engagement](rules-of-engagement.md): scope and testing window (section 4), permitted activities (6), prohibited activities (7), stop conditions (9) |
 | Put the work and a short explanation in one public link | This folder, with the [Summary](#summary) above |
 
@@ -72,6 +72,94 @@ DVWA's official compose file publishes the app on `127.0.0.1:4280`, which only t
 | Target port | Only port 4280 (the DVWA web app) is in scope, and only from the VM. | [`nmap-service-scan.txt`](evidence/nmap-service-scan.txt) |
 
 Docker publishes ports by writing its own firewall rules, and those can bypass host firewalls such as ufw. That makes the address a port is published on the control that matters, which is why the published address is part of this design.
+
+## Setup procedure
+
+The lab is built in five stages, in this order: the virtual network first, because DVWA is published on its address.
+
+### 1. Docker on the host (Arch Linux)
+
+```bash
+sudo pacman -S docker docker-compose
+sudo systemctl enable --now docker.socket
+sudo usermod -aG docker "$USER"
+newgrp docker
+```
+
+`docker.socket` starts the Docker daemon on first use instead of at every boot. Adding the user to the `docker` group lets Compose run without `sudo`. Check that it works:
+
+```bash
+docker --version && docker compose version
+docker run --rm hello-world
+```
+
+### 2. The lab network and the attacker VM (libvirt/KVM)
+
+```bash
+sudo pacman -S qemu-full libvirt virt-manager dnsmasq
+sudo systemctl enable --now libvirtd
+sudo virsh net-start default
+sudo virsh net-autostart default
+sudo virsh net-dumpxml default
+```
+
+The `default` network is libvirt's NAT network. `net-dumpxml` should show the host as `192.168.122.1` with a `/24` and `<forward mode='nat'/>`. NAT lets the VM reach out through the host, but nothing on the home network can open a connection to the VM.
+
+Then create the attacker VM in `virt-manager` from an Arch Linux ISO, with its network interface set to "Virtual network 'default': NAT". It gets its address from libvirt's DHCP (`192.168.122.122` here).
+
+### 3. Testing tools in the attacker VM
+
+```bash
+sudo pacman -S nmap sqlmap hydra curl
+sudo pacman -S burpsuite ffuf whatweb seclists
+```
+
+The first line comes from Arch's own repositories. The second needs the [BlackArch](https://blackarch.org) repository enabled in `/etc/pacman.conf`. Versions used in this lab: Nmap 7.993, sqlmap 1.10.11, Hydra 9.7, curl 8.23.0.
+
+### 4. DVWA on the host
+
+```bash
+git clone https://github.com/digininja/DVWA.git
+cd DVWA
+```
+
+DVWA's official `compose.yml` runs two containers: `dvwa` (the web app) and `db` (MariaDB), with the database reachable only on Compose's internal network. Out of the box it publishes the app on `127.0.0.1:4280`, which the VM cannot reach. The one change is the `ports` line of the `dvwa` service, so the app is published on the lab network's host address:
+
+```diff
+     ports:
+-      - 127.0.0.1:4280:80
++      - 192.168.122.1:4280:80
+```
+
+The `db` service keeps no `ports` line, so the database is never published. Start the stack and check both containers are up:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+### 5. Initialise DVWA from the attacker VM
+
+1. Open `http://192.168.122.1:4280/setup.php` and select **Create / Reset Database**. The setup check should show the database as MySQL/MariaDB on host `db`.
+2. Log in at `http://192.168.122.1:4280/login.php` with DVWA's documented default account (shown on the setup page).
+3. On **DVWA Security**, choose the level to test at. This lab uses **medium** unless a task says otherwise.
+4. Run the checks under [Setup evidence](#setup-evidence) from the VM. The results should match.
+
+### Baseline and reset
+
+A clean starting point, so every test can begin from the same state (EdVyro's optional upgrade). Compose names the database volume after the project folder, so it is `dvwa_dvwa` for a folder called `DVWA`. Check with `docker volume ls`.
+
+```bash
+# on the host, from the DVWA folder: save the database volume while the stack is stopped
+docker compose stop
+docker run --rm -v dvwa_dvwa:/data -v "$PWD":/backup alpine tar czf /backup/dvwa-db-baseline.tgz -C /data .
+docker compose start
+
+# a snapshot of the attacker VM (find its libvirt name with: sudo virsh list --all)
+sudo virsh snapshot-create-as <vm-name> clean-baseline
+```
+
+To go back: stop the stack, restore the archive into the `dvwa_dvwa` volume the same way (extract instead of create), and run `sudo virsh snapshot-revert <vm-name> clean-baseline`. For a quick reset between tests, **Create / Reset Database** on the setup page is enough.
 
 ## Setup evidence
 
@@ -157,21 +245,6 @@ From [`dvwa-setup.png`](evidence/dvwa-setup.png). These are the values later tas
 | [`http-headers.txt`](evidence/http-headers.txt) | DVWA's login page headers (session ID redacted) |
 | [`dvwa-login.png`](evidence/dvwa-login.png) | DVWA's login page, loaded from the VM |
 | [`dvwa-setup.png`](evidence/dvwa-setup.png) | DVWA's setup check: database, PHP and module status |
-
-## Reproducing the lab
-
-1. On the host, run DVWA with its official Docker Compose setup ([github.com/digininja/DVWA](https://github.com/digininja/DVWA)). It starts two containers: `dvwa` (the web app) and `db` (MariaDB).
-2. Change the `ports` line of the `dvwa` service so the app is published on the libvirt address rather than `127.0.0.1`:
-
-   ```yaml
-   ports:
-     - "192.168.122.1:4280:80"
-   ```
-
-   The libvirt network has to be up before Docker starts the container, because Docker cannot bind to an address that doesn't exist yet.
-3. Create a KVM virtual machine on libvirt's `default` NAT network and install the testing tools in it.
-4. From the VM, run the checks under [Setup evidence](#setup-evidence). The results should match.
-5. Open `http://192.168.122.1:4280/setup.php` from the VM, select "Create / Reset Database", then log in with DVWA's documented default account.
 
 ### Host-side record
 
