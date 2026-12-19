@@ -42,7 +42,7 @@ All testing in this repository targets one system: the DVWA instance in my own l
 | 01: Share the offer letter on LinkedIn | [`tasks/01-share-offer-letter-on-linkedin`](tasks/01-share-offer-letter-on-linkedin/) | Done and submitted |
 | 02: Legal scope and isolated lab | [`tasks/02-legal-scope-and-isolated-lab`](tasks/02-legal-scope-and-isolated-lab/) | Done: lab diagram, setup evidence, signed rules of engagement |
 | 03: Local recon and attack surface map | [`tasks/03-local-recon-and-attack-surface`](tasks/03-local-recon-and-attack-surface/) | Done: sanitized command log, service inventory, attack surface diagram, 24 hypotheses |
-| 04 | not started | |
+| 04: Web testing lab | [`tasks/04-web-testing-lab`](tasks/04-web-testing-lab/) | Done: 10 findings with evidence, root cause, impact and fixes |
 | 05 | not started | |
 
 Findings use one shared format: [`docs/finding-report-template.md`](docs/finding-report-template.md).

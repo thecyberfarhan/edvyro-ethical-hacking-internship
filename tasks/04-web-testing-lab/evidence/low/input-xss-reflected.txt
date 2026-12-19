@@ -1,0 +1,7 @@
+# Reflected XSS: does the name parameter come back unencoded?
+# level=low  2026-12-20 03:54:28 +0500
+$ GET /vulnerabilities/xss_r/?name=<script>alert(1)</script>
+
+Hello 
+<script>alert(1)</script>
+# (a <script> line above = reflected unencoded; &lt;script&gt; = encoded/safe)

