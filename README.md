@@ -51,6 +51,10 @@ Findings use one shared format: [`docs/finding-report-template.md`](docs/finding
 
 Task 04 confirmed ten findings against the lab DVWA with sanitized evidence, and Task 05 reports them and verifies closure: the six code-level findings are resolved on retest, the other four have proposed remediations. Task 02 records how the lab is built and isolated; Task 03 maps the attack surface.
 
+## About the certificate
+
+Joining, the tasks and the reviews were free. The certificate was not: partway through, I found out it costs ₹199 for interns outside India. EdVyro's terms list it as an optional extra. I finished all five tasks and chose not to pay, so there is no certificate here. The work and its evidence are in the task folders.
+
 ## Limitations
 
 - DVWA is a deliberately vulnerable training application. Results show testing method and reporting, not the security of any real product.
