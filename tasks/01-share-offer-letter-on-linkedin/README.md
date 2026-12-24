@@ -15,7 +15,7 @@
 
 | Deliverable | Where |
 | --- | --- |
-| LinkedIn post announcing the internship | [linkedin.com/posts/cyber-farhan-hussain, internship announcement](https://www.linkedin.com/posts/cyber-farhan-hussain_cybersecurity-ethicalhacking-penetrationtesting-share-7539007973042331648-0hiQ/) |
+| LinkedIn post announcing the internship | Published and submitted to EdVyro in December 2026. I have since taken the post down. |
 | The offer letter that was shared | [`evidence/edvyro-offer-letter.jpg`](evidence/edvyro-offer-letter.jpg) (image), [`evidence/edvyro-offer-letter.pdf`](evidence/edvyro-offer-letter.pdf) (original PDF) |
 
 ## The offer letter
